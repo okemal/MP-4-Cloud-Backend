@@ -4,7 +4,7 @@ Django + Gunicorn + Pillow cloud image utility backend for EE 471 Mini Project #
 
 ## API
 
-All endpoints accept `POST` with a multipart form field named `image`. Trailing slashes are optional (`/get/resolution` and `/get/resolution/` both work without redirects).
+All endpoints accept `POST` with a multipart form field named `image`. Trailing slashes are optional (`/get/resolution` and `/get/resolution/`, `/convert/grayscale` and `/convert/grayscale/` both work without redirects).
 
 ### `POST /get/resolution`
 
@@ -26,9 +26,21 @@ curl -F image=@sample.png http://34.118.54.20:8000/get/resolution
 
 Errors return `{"detail": "..."}` with an appropriate 4xx/5xx status.
 
-### `POST /convert/grayscale` (Release 2 / `v1.1.0`)
+### `POST /convert/grayscale`
 
-Added in the second release; not part of `v1.0.0`.
+Converts the uploaded image to an 8-bit grayscale PNG (`Image.convert("L")`) and returns the PNG bytes with `Content-Type: image/png` and an `X-Image-Resolution` header (`<width>x<height>`).
+
+```bash
+curl -D - -o grayscale.png -F image=@sample.png http://34.118.54.20:8000/convert/grayscale
+```
+
+```text
+HTTP/1.1 200 OK
+Content-Type: image/png
+X-Image-Resolution: 1024x1024
+```
+
+Errors return `{"detail": "..."}` with an appropriate 4xx/5xx status.
 
 ## Local development
 
